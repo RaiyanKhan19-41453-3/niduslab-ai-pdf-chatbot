@@ -15,6 +15,8 @@ no-key answerer). 26 questions, all run through `POST /ask` in the real app.
 | Not in the book ("I don't know") | 5 | 5 |
 | **Total** | **27** | **27** |
 
+I also exported a fresh clone from the committed git state, ran
+`docker compose up --build -d`, and ran the suite there: identical 27/27 result.
 Six extra checks also passed: exact response keys, valid `sources` schema
 (`type` in `text/table/figure/formula`, `page` 1–48, table/figure-only labels),
 empty-question rejection (422), LLM-failure fallback, missing-index 503, and
@@ -96,6 +98,12 @@ The four questions from the task brief were included:
    six hits. Fixed by requiring a yes/no table row to actually name the
    question's subject, and by doing a wider table lookup for genuine property
    comparisons. This became test question 27.
+
+10. **Calculation answers had an extra `calculation: true` key.** The schema
+    check initially only inspected a text answer, so all six calculation
+    responses silently violated the exact response shape. I found it by
+    validating all 27 responses, removed the extra key, and changed the check
+    to inspect every response.
 
 ## What is still weak
 

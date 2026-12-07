@@ -49,4 +49,5 @@ the field added to the chunk schema and the index rebuilt. Similar review of
 the failure output caught the stopword/confidence bug, the unsupported source
 types/labels, the shifted table columns and two different wrong yes/no table
 answers described in `TEST_REPORT.md`. I also checked every answer by hand against the
-book, not just by keyword matches.
+book, validated all 27 responses against the exact response schema, and ran a
+mock OpenAI-compatible server to verify the LLM path (not only its fallback).
