@@ -29,6 +29,11 @@ Expected response shape:
 
 If the book has no answer: `{"answer": "I don't know. This is not covered in the book.", "sources": []}`.
 
+`sources[].type` is always one of `text`, `table`, `figure`, `formula` and
+`sources[].label` is a table/figure number or an empty string. Internal labels
+such as "definition" and "worked example" are search categories only; they are
+mapped to `text` before the response is sent. `page` is the **PDF** page (1–48).
+
 Stop with `docker compose down`. Rebuild the index with
 `docker compose --profile tools run --rm ingest`.
 
@@ -64,7 +69,8 @@ real text in the PDF, not pixels). Each page becomes typed blocks — `text`,
 `table`, `figure`, `formula`, `definition`, `worked_example`, `key_idea` — with
 section, PDF page and table/figure label. Figure captions plus their embedded
 text are stored as searchable descriptions in `index/figure_descriptions.json`,
-so the tool needs **no vision model at runtime**.
+so the tool needs **no vision model at runtime**. All four numbered formulas are
+also listed with page and section in `index/formulas.json`.
 
 **Chunking.** Tables, figures, formulas and worked examples are single atomic
 chunks: a table row without its header, or a tree without its root, is useless.
@@ -76,7 +82,9 @@ definition and its explanation together.
 word/bigram/character n-grams (no download, no key) and stored in **FAISS**
 (inner product over L2-normalised vectors = cosine). BM25 keyword scores are
 mixed in (0.62 dense / 0.38 keyword) so exact terms such as "lasso" and
-"Table A.1.1" still win. `sentence-transformers` can be selected instead.
+"Table A.1.1" still win. Yes/no comparison questions also do a wider table
+lookup, so a comparison table that is not in the first six hits can still be
+used. `sentence-transformers` can be selected instead.
 
 **Answering.** Retrieved chunks are the only context. With a key, a strict
 prompt tells the LLM to answer only from that context, correct false premises,
@@ -93,8 +101,10 @@ never does the arithmetic. Questions below the confidence threshold return
 docker compose --profile tools run --rm tests
 ```
 
-26 questions: 5 text, 5 tables, 5 figures, 6 calculations, 5 out-of-book.
-Results and failures are written to `index/test_results.json`; see `TEST_REPORT.md`.
+27 questions: 5 text, 6 tables, 5 figures, 6 calculations, 5 out-of-book,
+plus six schema/error checks (empty input, LLM failure fallback, missing index,
+unreadable PDF). Results are written to `index/test_results.json`; see
+`TEST_REPORT.md` and `DEMO_SCRIPT.md` for the video outline.
 
 ## Files
 
@@ -105,6 +115,7 @@ Results and failures are written to `index/test_results.json`; see `TEST_REPORT.
 - `app/main.py` — FastAPI `POST /ask`, `/health`
 - `app/ingest.py` — index build
 - `index/*.json` — committed extraction artifacts (human-readable)
+- `DEMO_SCRIPT.md` — 3–5 minute demo video outline
 
 ## Known limitations
 

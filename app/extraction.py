@@ -63,8 +63,9 @@ def page_text(page: int) -> str:
 
 
 def clean_lines(page: int) -> list[str]:
+    raw_lines = page_text(page).splitlines()
     lines = []
-    for raw in page_text(page).splitlines():
+    for idx, raw in enumerate(raw_lines):
         s = raw.rstrip()
         if not s.strip():
             lines.append("")
@@ -73,7 +74,10 @@ def clean_lines(page: int) -> list[str]:
             continue
         if RUNNING_HEADER.match(s):
             continue
-        if re.fullmatch(r"\s*\d{1,2}\s*", s):  # printed page number footer
+        # Only the bottom-of-page footer is a page number. A bare "1" in the
+        # middle of a page is the numerator of the sigmoid formula.
+        if re.fullmatch(r"\s*\d{1,2}\s*", s) and idx >= len(raw_lines) - 2 \
+                and s.strip() == str(page - 4):
             continue
         lines.append(s)
     return lines
@@ -248,6 +252,39 @@ def section_map() -> dict[str, str]:
             if m:
                 mapping[m.group(1)] = f"{m.group(1)} {m.group(2)}".strip()
     return mapping
+
+
+FORMULA_TAG = re.compile(r"\(((?:\d+\.){2}\d+)\)\s*$")
+
+
+def extract_formulas() -> list[dict]:
+    """Numbered formulas, including those printed inside a definition block."""
+    found: list[dict] = []
+    seen: set[str] = set()
+    section = ""
+    for page in range(config.FIRST_PDF_PAGE, config.LAST_PDF_PAGE + 1):
+        lines = clean_lines(page)
+        for i, line in enumerate(lines):
+            heading = SECTION.match(line) or APPENDIX_SECTION.match(line)
+            if heading:
+                section = f"{heading.group(1)} {heading.group(2)}".strip()
+            tag = FORMULA_TAG.search(line)
+            if not tag or tag.group(1) in seen:
+                continue
+            seen.add(tag.group(1))
+            start, end = i, i
+            while start > 0 and lines[start - 1].strip():
+                start -= 1
+            while end + 1 < len(lines) and lines[end + 1].strip():
+                end += 1
+            body = [l.strip() for l in lines[start:end + 1] if l.strip()]
+            found.append({
+                "number": tag.group(1),
+                "pdf_page": page,
+                "section": section,
+                "text": "\n".join(body),
+            })
+    return found
 
 
 def extract_all() -> list[Block]:

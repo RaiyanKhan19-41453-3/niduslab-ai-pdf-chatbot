@@ -23,7 +23,7 @@
 - I inspected the extraction output for all 15 tables and 18 figures against
   the PDF, and corrected the parser where it mistook running headers for
   sections, missed `Table A.1.1`, or lost the text drawn inside figures.
-- I wrote the 26 test questions and their expected answers from the book, and
+- I wrote the 27 test questions and their expected answers from the book, and
   fixed the failures listed in `TEST_REPORT.md` by reading the actual API
   responses rather than accepting the assistant's explanation.
 - I chose to keep figures searchable via caption + embedded text committed to
@@ -46,5 +46,7 @@ Every table and figure question then failed with HTTP 500 (`KeyError:
 'raw_lines'`), while the text questions passed. I found it by running the full
 suite in Docker instead of spot-checking a couple of easy questions, then had
 the field added to the chunk schema and the index rebuilt. Similar review of
-the failure output caught the stopword/confidence bug and the wrong yes/no
-table row described in `TEST_REPORT.md`.
+the failure output caught the stopword/confidence bug, the unsupported source
+types/labels, the shifted table columns and two different wrong yes/no table
+answers described in `TEST_REPORT.md`. I also checked every answer by hand against the
+book, not just by keyword matches.

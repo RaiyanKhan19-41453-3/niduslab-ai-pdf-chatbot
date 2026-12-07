@@ -4,10 +4,14 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from app import config
+from app import answers as answers_module
+from app import main as main_module
+from app import vectorstore as vectorstore_module
 from app.main import app
 
 QUESTIONS = Path(__file__).with_name("test_questions.json")
@@ -19,6 +23,52 @@ def source_ok(expected: list[dict], actual: list[dict]) -> bool:
                    for s in actual):
             return False
     return True
+
+
+ALLOWED_TYPES = {"text", "table", "figure", "formula"}
+SOURCE_KEYS = {"section", "page", "type", "label"}
+
+
+def extra_checks(client: TestClient) -> dict:
+    """Schema, empty input, LLM failure and unreadable-file behaviour."""
+    results: dict[str, bool] = {}
+
+    response = client.post("/ask", json={"question": "Does ridge regression set weights to exactly zero?"})
+    body = response.json()
+    results["response_keys_exact"] = set(body) == {"answer", "sources"}
+    results["source_schema_valid"] = all(
+        set(s) == SOURCE_KEYS
+        and s["type"] in ALLOWED_TYPES
+        and isinstance(s["page"], int) and 1 <= s["page"] <= 48
+        and (s["label"] == "" or s["label"].startswith(("Table ", "Figure ")))
+        for s in body["sources"]
+    )
+    results["empty_question_rejected"] = client.post(
+        "/ask", json={"question": "   "}).status_code == 422
+
+    with patch.object(answers_module.llm_module, "generate", side_effect=RuntimeError("LLM down")):
+        results["llm_error_falls_back"] = client.post(
+            "/ask", json={"question": "What is k-fold cross-validation?"}).status_code == 200
+
+    saved = main_module.store
+    main_module.store = None
+    results["missing_index_returns_503"] = client.post(
+        "/ask", json={"question": "What is machine learning?"}).status_code == 503
+    main_module.store = saved
+
+    with patch.object(vectorstore_module.Store, "load", side_effect=Exception("no index")), \
+         patch.object(vectorstore_module.Store, "build", side_effect=Exception("no PDF")):
+        main_module.startup()
+        results["unreadable_pdf_degrades"] = (
+            main_module.store is None
+            and client.get("/health").json()["status"] == "degraded"
+        )
+    main_module.startup()  # restore the working index
+
+    print("\nSCHEMA / ERROR CHECKS")
+    for name, ok in results.items():
+        print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+    return results
 
 
 def main() -> None:
@@ -49,6 +99,7 @@ def main() -> None:
                 failures.append({**case, "got": answer, "got_sources": got.get("sources", [])})
 
     print(f"LLM provider during test: {expected_provider}")
+    extra = extra_checks(client)
     total_ok = sum(v[0] for v in per_cat.values())
     print(f"TOTAL: {total_ok}/{len(cases)}")
     for category, (ok, total) in per_cat.items():
@@ -63,6 +114,7 @@ def main() -> None:
     out.write_text(json.dumps({"provider": expected_provider,
                                "per_category": dict(per_cat),
                                "total": f"{total_ok}/{len(cases)}",
+                               "schema_and_errors": extra,
                                "failures": failures}, indent=2, ensure_ascii=False))
     print(f"\nSaved detail to {out}")
 

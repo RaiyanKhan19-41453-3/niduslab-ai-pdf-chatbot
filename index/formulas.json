@@ -1,0 +1,26 @@
+[
+  {
+    "number": "2.2.1",
+    "pdf_page": 11,
+    "section": "2.2 Probability and Uncertainty",
+    "text": "P(evidence | hypothesis) × P(hypothesis)\nP(hypothesis | evidence) =                                             .        (2.2.1)\nP(evidence)"
+  },
+  {
+    "number": "2.3.1",
+    "pdf_page": 13,
+    "section": "2.3 Optimisation",
+    "text": "new weights = old weights − learning rate × gradient.                      (2.3.1)"
+  },
+  {
+    "number": "3.1.1",
+    "pdf_page": 15,
+    "section": "3.1 The Linear Model",
+    "text": "Weight. A weight (or coefficient) is the learned number attached to a feature in a linear model.\nIt states how much the prediction changes when that feature increases by one unit while\nall other features are held fixed. A positive weight raises the prediction; a negative weight\nlowers it; a weight near zero means the feature has little influence.\nIntercept. The intercept (or bias term) is the constant part of a linear model’s prediction: the\nvalue predicted when every feature equals zero. It allows the fitted line or plane to sit at any\nheight rather than being forced through the origin.\nFor a single feature the model is simply a straight line:\npredicted value = intercept + weight × feature.                    (3.1.1)\nWith several features the line becomes a flat plane or hyperplane, but the interpretation of each\nweight is the same."
+  },
+  {
+    "number": "4.1.1",
+    "pdf_page": 20,
+    "section": "4.1 Logistic Regression",
+    "text": "1\nsigmoid(z) =            .                              (4.1.1)\n1 + e−z"
+  }
+]

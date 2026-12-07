@@ -6,8 +6,8 @@
       5
     ],
     "table": [
-      5,
-      5
+      6,
+      6
     ],
     "figure": [
       5,
@@ -22,6 +22,14 @@
       5
     ]
   },
-  "total": "26/26",
+  "total": "27/27",
+  "schema_and_errors": {
+    "response_keys_exact": true,
+    "source_schema_valid": true,
+    "empty_question_rejected": true,
+    "llm_error_falls_back": true,
+    "missing_index_returns_503": true,
+    "unreadable_pdf_degrades": true
+  },
   "failures": []
 }

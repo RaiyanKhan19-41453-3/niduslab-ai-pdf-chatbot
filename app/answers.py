@@ -4,14 +4,12 @@ from __future__ import annotations
 import re
 
 from . import calculator, llm as llm_module
+from .sources import public_source
 from .vectorstore import Store, tokenize
 
 UNKNOWN = "I don't know. This is not covered in the book."
 
-
-def source_of(hit: dict) -> dict:
-    return {"section": hit["section"], "page": hit["page"],
-            "type": hit["type"], "label": hit["label"]}
+source_of = public_source
 
 
 def unknown() -> dict:
@@ -79,6 +77,17 @@ def answer_from_text(question: str, hits: list[dict]) -> dict:
     return {"answer": answer, "sources": dedupe_sources([source_of(s[2]) for s in chosen])}
 
 
+def table_row_relevant(question: str, hit: dict) -> bool:
+    """True when a table has a row whose label names the question's subject."""
+    qtokens = set(tokenize(question))
+    # First one/two lines are the header (possibly wrapped), not data rows.
+    for raw in hit.get("raw_lines", [])[2:]:
+        cells = re.split(r"\s{2,}", raw.strip())
+        if cells and qtokens & set(tokenize(cells[0])):
+            return True
+    return False
+
+
 def answer_from_table(question: str, hit: dict) -> dict:
     rows = [r for r in hit["raw_lines"] if r.strip()]
     if not rows:
@@ -114,6 +123,14 @@ def answer_from_table(question: str, hit: dict) -> dict:
     if not data:
         data = [header]
 
+    # Many comparison tables have no label above column 1 ("Ordinary least
+    # squares | Ridge | Lasso"). Their data rows are one cell wider than the
+    # header; pad on the left so column values line up with column names.
+    if data and len(data[0]) > len(header) and not any(c.endswith("-") for c in parsed[0]):
+        header = [""] * (len(data[0]) - len(header)) + header
+    width = max([len(header)] + [len(row) for row in data])
+    header = header + [""] * (width - len(header))
+
     qtokens = set(tokenize(question))
     scored = []
     for cells in data:
@@ -131,28 +148,47 @@ def answer_from_table(question: str, hit: dict) -> dict:
                      if j < len(cells) and cells[j].lower().strip() == "slow"]
         if slow_rows:
             best = slow_rows
-    lines = ["; ".join(f"{header[j] if j < len(header) else f'col{j}'}: {cell}"
+    lines = ["; ".join(f"{header[j] or ('Item' if j == 0 else f'col{j}')}: {cell}"
                        for j, cell in enumerate(cells)) for cells in best[:3]]
     answer = (f"From {hit['label']} (p. {hit['page']}, {hit['caption']}): "
               + "; ".join(lines) + ".")
     if re.match(r"^(does|do|is|are|can|will)\b", question.strip().lower()):
         yesno = {"yes": "Yes", "no": "No"}
-        candidates = [(score, cells) for score, cells in scored
-                      if any(c.lower() in yesno for c in cells)]
-        if candidates:
-            _, cells = max(candidates, key=lambda x: x[0])
-            column = None
-            for j, name in enumerate(header):
-                if set(tokenize(name)) & qtokens:
-                    column = j
-                    break
-            cell = cells[column] if column is not None and column < len(cells) \
-                and cells[column].lower() in yesno else next(
-                    (c for c in cells if c.lower() in yesno), "")
-            name = header[column] if column is not None and column < len(header) else "that column"
-            answer = (f"{yesno.get(cell.lower(), 'No')}. According to {hit['label']} "
-                      f"(p. {hit['page']}), the row \"{cells[0]}\" gives "
-                      f"\"{cell}\" for \"{name}\". " + "; ".join(lines) + ".")
+        scale_cols = [j for j, name in enumerate(header) if "scal" in name.lower()]
+        if scale_cols and qtokens & {"scale", "scal", "big", "data", "slow", "scaling"}:
+            j = scale_cols[0]
+            subject_rows = [cells for cells in data
+                            if qtokens & set(tokenize(cells[0]))]
+            if subject_rows:
+                cells = subject_rows[0]
+                value = cells[j] if j < len(cells) else ""
+                if value:
+                    positive = value.lower() not in {"slow", "no", "poorly"}
+                    answer = (f"{'Yes' if positive else 'No'}. According to "
+                              f"{hit['label']} (p. {hit['page']}), the row \"{cells[0]}\" "
+                              f"gives \"{value}\" for \"{header[j]}\". "
+                              + "; ".join(lines) + ".")
+        else:
+            # Only a row that actually names the question's subject may be
+            # turned into a yes/no answer; otherwise just show the table.
+            candidates = [(score, cells) for score, cells in scored
+                          if any(c.lower() in yesno for c in cells)
+                          and qtokens & set(tokenize(cells[0]))]
+            if candidates:
+                _, cells = max(candidates, key=lambda x: x[0])
+                column = None
+                for j, name in enumerate(header):
+                    if set(tokenize(name)) & qtokens:
+                        column = j
+                        break
+                cell = cells[column] if column is not None and column < len(cells) \
+                    and cells[column].lower() in yesno else next(
+                        (c for c in cells if c.lower() in yesno), "")
+                name = (header[column] or "that column") if column is not None \
+                    and column < len(header) else "that column"
+                answer = (f"{yesno.get(cell.lower(), 'No')}. According to {hit['label']} "
+                          f"(p. {hit['page']}), the row \"{cells[0]}\" gives "
+                          f"\"{cell}\" for \"{name}\". " + "; ".join(lines) + ".")
     return {"answer": answer, "sources": [source_of(hit)]}
 
 
@@ -213,7 +249,10 @@ def answer(question: str, store: Store) -> dict:
     if calculated:
         return calculated
 
-    generated = llm_module.generate(question, hits)
+    try:
+        generated = llm_module.generate(question, hits)
+    except Exception:  # any LLM failure falls back to grounded extraction
+        generated = None
     if generated:
         if generated.startswith("I don't know") and confidence["bm25"] < 6.0:
             return unknown()
@@ -222,10 +261,26 @@ def answer(question: str, store: Store) -> dict:
     top = hits[0]
     # Yes/no comparison questions ("Does ridge set weights to zero?") are
     # usually answered most precisely by a comparison table in the context.
-    if top["type"] == "text" and re.match(r"^(does|do|is|are|can|will)\b", question.strip().lower()):
-        table_hit = next((h for h in hits[:4] if h["type"] == "table"), None)
+    if re.match(r"^(does|do|is|are|can|will)\b", question.strip().lower()):
+        qtokens = set(tokenize(question))
+        table_hit = next((h for h in hits if h["type"] == "table"
+                          and table_row_relevant(question, h)), None)
+        # A wider lookup is only for genuine property comparisons, never for
+        # unrelated yes/no questions that merely name an algorithm.
+        comparison = qtokens & {"scale", "scal", "scaling", "big", "data",
+                                "accuracy", "interpretability", "speed",
+                                "fast", "slow", "cost", "effort", "needs"}
+        if table_hit is None and comparison:
+            wider, _ = store.best(question, 16)
+            table_hit = next((h for h in wider if h["type"] == "table"
+                              and table_row_relevant(question, h)), None)
         if table_hit:
             top = table_hit
+    # Explicit "in the figure" questions must be answered from the figure.
+    if re.search(r"\bfigure\b|\bshown in\b", question.lower()):
+        figure_hit = next((h for h in hits[:4] if h["type"] == "figure"), None)
+        if figure_hit:
+            top = figure_hit
     if top["type"] == "table":
         return answer_from_table(question, top)
     if top["type"] == "figure":

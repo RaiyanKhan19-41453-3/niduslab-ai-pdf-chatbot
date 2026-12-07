@@ -6,7 +6,7 @@ from collections import Counter
 
 from . import config
 from .chunking import build_chunks
-from .extraction import extract_all
+from .extraction import extract_all, extract_formulas
 from .vectorstore import Store
 
 
@@ -25,6 +25,8 @@ def main() -> None:
              "section": b.section, "description": b.text}
             for b in blocks if b.type == "figure"
         ], f, indent=2, ensure_ascii=False)
+    with open(index / "formulas.json", "w", encoding="utf-8") as f:
+        json.dump(extract_formulas(), f, indent=2, ensure_ascii=False)
 
     print(f"PDF pages {config.FIRST_PDF_PAGE}-{config.LAST_PDF_PAGE}")
     print("Blocks:", dict(Counter(b.type for b in blocks)))

@@ -6,6 +6,7 @@ import re
 import httpx
 
 from . import config
+from .sources import public_source
 
 SYSTEM = """You are a question-answering assistant for ONE source: the book
 "Machine Learning Essentials". Answer using ONLY the CONTEXT provided.
@@ -81,10 +82,7 @@ def select_sources(answer: str, hits: list[dict]) -> list[dict]:
         key = (h["section"], h["page"], h["label"])
         if key not in seen:
             seen.add(key)
-            picked.append({"section": h["section"], "page": h["page"],
-                           "type": h["type"], "label": h["label"]})
+            picked.append(public_source(h))
     if not picked:
-        for h in hits[:2]:
-            picked.append({"section": h["section"], "page": h["page"],
-                           "type": h["type"], "label": h["label"]})
+        picked = [public_source(h) for h in hits[:2]]
     return picked[:4]
