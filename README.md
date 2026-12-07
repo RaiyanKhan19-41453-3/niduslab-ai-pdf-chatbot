@@ -116,6 +116,7 @@ unreadable PDF). Results are written to `index/test_results.json`; see
 - `app/ingest.py` — index build
 - `index/*.json` — committed extraction artifacts (human-readable)
 - `DEMO_SCRIPT.md` — 3–5 minute demo video outline
+- `SUBMISSION.md` — deadline, email/subject and the public-vs-private repo note
 
 ## Known limitations
 
