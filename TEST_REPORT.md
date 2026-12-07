@@ -2,7 +2,7 @@
 
 Run with `docker compose --profile tools run --rm tests`.
 Provider during the reported run: **`none`** (no API key — the deterministic
-no-key answerer). 26 questions, all run through `POST /ask` in the real app.
+no-key answerer). 27 questions, all run through `POST /ask` in the real app.
 
 ## Results
 
