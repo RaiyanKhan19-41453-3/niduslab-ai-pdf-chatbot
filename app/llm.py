@@ -79,10 +79,16 @@ def select_sources(answer: str, hits: list[dict]) -> list[dict]:
         page_mentioned = re.search(rf"\b(?:p\.?|page)\s*\.?\s*{h['page']}\b", low) is not None
         if not (mentioned or page_mentioned):
             continue
-        key = (h["section"], h["page"], h["label"])
+        source = public_source(h)
+        key = (source["section"], source["page"], source["type"], source["label"])
         if key not in seen:
             seen.add(key)
-            picked.append(public_source(h))
+            picked.append(source)
     if not picked:
-        picked = [public_source(h) for h in hits[:2]]
+        for h in hits[:2]:
+            source = public_source(h)
+            key = (source["section"], source["page"], source["type"], source["label"])
+            if key not in seen:
+                seen.add(key)
+                picked.append(source)
     return picked[:4]

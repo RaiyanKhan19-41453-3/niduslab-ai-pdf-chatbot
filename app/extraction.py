@@ -297,6 +297,15 @@ def extract_all() -> list[Block]:
     # A figure or table can land on the page after its section heading (and
     # after the next heading has begun). The label itself encodes the section,
     # so use that as the authoritative citation when available.
+    # A page can open with the chapter title before its first numbered
+    # section. Those leading blocks inherit the first section on that page.
+    for i, block in enumerate(blocks):
+        if not block.section:
+            for later in blocks[i + 1:]:
+                if later.page == block.page and later.section:
+                    block.section = later.section
+                    break
+
     mapping = section_map()
     for block in blocks:
         parts = block.label.split()

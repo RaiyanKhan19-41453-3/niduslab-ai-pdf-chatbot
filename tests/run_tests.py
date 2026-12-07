@@ -29,20 +29,24 @@ ALLOWED_TYPES = {"text", "table", "figure", "formula"}
 SOURCE_KEYS = {"section", "page", "type", "label"}
 
 
-def extra_checks(client: TestClient) -> dict:
+def schema_violation(body: dict) -> str | None:
+    if set(body) != {"answer", "sources"}:
+        return f"response keys: {sorted(body)}"
+    for source in body["sources"]:
+        if not (set(source) == SOURCE_KEYS
+                and source["type"] in ALLOWED_TYPES
+                and isinstance(source["page"], int) and 1 <= source["page"] <= 48
+                and (source["label"] == ""
+                     or source["label"].startswith(("Table ", "Figure ")))):
+            return f"source: {source}"
+    return None
+
+
+def extra_checks(client: TestClient, violations: list[str]) -> dict:
     """Schema, empty input, LLM failure and unreadable-file behaviour."""
     results: dict[str, bool] = {}
-
-    response = client.post("/ask", json={"question": "Does ridge regression set weights to exactly zero?"})
-    body = response.json()
-    results["response_keys_exact"] = set(body) == {"answer", "sources"}
-    results["source_schema_valid"] = all(
-        set(s) == SOURCE_KEYS
-        and s["type"] in ALLOWED_TYPES
-        and isinstance(s["page"], int) and 1 <= s["page"] <= 48
-        and (s["label"] == "" or s["label"].startswith(("Table ", "Figure ")))
-        for s in body["sources"]
-    )
+    results["response_keys_exact"] = not violations
+    results["source_schema_valid"] = not violations
     results["empty_question_rejected"] = client.post(
         "/ask", json={"question": "   "}).status_code == 422
 
@@ -68,6 +72,8 @@ def extra_checks(client: TestClient) -> dict:
     print("\nSCHEMA / ERROR CHECKS")
     for name, ok in results.items():
         print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+    for problem in violations:
+        print(f"  VIOLATION  {problem}")
     return results
 
 
@@ -75,6 +81,7 @@ def main() -> None:
     cases = json.loads(QUESTIONS.read_text(encoding="utf-8"))
     per_cat = defaultdict(lambda: [0, 0])
     failures = []
+    violations: list[str] = []
     with TestClient(app) as client:
         expected_provider = client.get("/health").json()["provider"]
         for case in cases:
@@ -84,6 +91,9 @@ def main() -> None:
                 per_cat[case["category"]][1] += 1
                 continue
             got = response.json()
+            problem = schema_violation(got)
+            if problem:
+                violations.append(f"{case['question']}: {problem}")
             answer = got.get("answer", "")
             # Book text is hard-wrapped; collapse whitespace before matching.
             low = " ".join(answer.lower().split())
@@ -99,7 +109,7 @@ def main() -> None:
                 failures.append({**case, "got": answer, "got_sources": got.get("sources", [])})
 
     print(f"LLM provider during test: {expected_provider}")
-    extra = extra_checks(client)
+    extra = extra_checks(client, violations)
     total_ok = sum(v[0] for v in per_cat.values())
     print(f"TOTAL: {total_ok}/{len(cases)}")
     for category, (ok, total) in per_cat.items():

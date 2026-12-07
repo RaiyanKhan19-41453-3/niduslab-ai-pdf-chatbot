@@ -2,9 +2,9 @@
   {
     "id": "p05-text-000-000",
     "text": "1\nWhat Is Machine Learning?\nImagine being asked to write a program that decides whether an incoming e-mail is spam. A\nfirst attempt might list suspicious words and flag any message that contains them. The list\nsoon grows unmanageable, spammers change their vocabulary, and genuine messages are\ncaught by mistake. The alternative is to collect thousands of e-mails that people have already\nmarked as spam or not spam, and let an algorithm discover for itself which patterns separate\nthe two groups. That alternative is machine learning.",
-    "search_text": "text    PDF page 5\n1\nWhat Is Machine Learning?\nImagine being asked to write a program that decides whether an incoming e-mail is spam. A\nfirst attempt might list suspicious words and flag any message that contains them. The list\nsoon grows unmanageable, spammers change their vocabulary, and genuine messages are\ncaught by mistake. The alternative is to collect thousands of e-mails that people have already\nmarked as spam or not spam, and let an algorithm discover for itself which patterns separate\nthe two groups. That alternative is machine learning.",
+    "search_text": "text   1.1 Defining Machine Learning PDF page 5\n1\nWhat Is Machine Learning?\nImagine being asked to write a program that decides whether an incoming e-mail is spam. A\nfirst attempt might list suspicious words and flag any message that contains them. The list\nsoon grows unmanageable, spammers change their vocabulary, and genuine messages are\ncaught by mistake. The alternative is to collect thousands of e-mails that people have already\nmarked as spam or not spam, and let an algorithm discover for itself which patterns separate\nthe two groups. That alternative is machine learning.",
     "type": "text",
-    "section": "",
+    "section": "1.1 Defining Machine Learning",
     "page": 5,
     "label": "",
     "caption": "",

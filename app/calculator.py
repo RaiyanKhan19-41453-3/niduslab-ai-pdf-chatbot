@@ -30,7 +30,7 @@ def relevant(hits: list[dict], needle: str, count: int = 2) -> list[dict]:
 
 
 def result(answer: str, hits: list[dict]) -> dict:
-    return {"answer": answer, "sources": hits, "calculation": True}
+    return {"answer": answer, "sources": hits}
 
 
 def find_number(text: str, pattern: str) -> Optional[float]:
