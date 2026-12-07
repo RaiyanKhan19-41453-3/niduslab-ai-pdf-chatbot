@@ -3,6 +3,9 @@
 ## Deadline
 **11 December 2026**
 
+## Repository to submit
+**https://github.com/RaiyanKhan19-41453-3/niduslab-ai-pdf-chatbot** (public)
+
 ## Where to send
 **info@nidusjob.com**
 
