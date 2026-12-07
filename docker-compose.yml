@@ -1,0 +1,49 @@
+services:
+  api:
+    build: .
+    image: niduslab-pdf-chatbot:latest
+    ports:
+      - "8000:8000"
+    environment:
+      # Leave blank to run the deterministic no-key answerer.
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
+      EMBEDDINGS: ${EMBEDDINGS:-hash}
+      RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-6}
+    volumes:
+      - ./index:/app/index
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health', timeout=3).raise_for_status()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ingest:
+    image: niduslab-pdf-chatbot:latest
+    profiles: ["tools"]
+    volumes:
+      - ./index:/app/index
+    command: ["python", "-m", "app.ingest"]
+
+  tests:
+    image: niduslab-pdf-chatbot:latest
+    profiles: ["tools"]
+    volumes:
+      - ./index:/app/index
+    command: ["python", "-m", "tests.run_tests"]
+
+  # Optional fully-local LLM: docker compose --profile llm up --build
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  ollama_data:

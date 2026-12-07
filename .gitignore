@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+index/*.faiss
+index/*.pkl
+.pytest_cache/

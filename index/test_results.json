@@ -1,0 +1,27 @@
+{
+  "provider": "none",
+  "per_category": {
+    "text": [
+      5,
+      5
+    ],
+    "table": [
+      5,
+      5
+    ],
+    "figure": [
+      5,
+      5
+    ],
+    "calculation": [
+      6,
+      6
+    ],
+    "out_of_book": [
+      5,
+      5
+    ]
+  },
+  "total": "26/26",
+  "failures": []
+}

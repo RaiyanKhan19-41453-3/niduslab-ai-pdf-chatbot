@@ -1,0 +1,351 @@
+[
+  {
+    "category": "text",
+    "question": "What is machine learning according to the book?",
+    "keywords": [
+      "improve their performance",
+      "learning from data"
+    ],
+    "sources": [
+      {
+        "page": 5,
+        "label": "Definition 1.1.1"
+      }
+    ]
+  },
+  {
+    "category": "text",
+    "question": "What is the difference between a parameter and a hyperparameter?",
+    "keywords": [
+      "parameter",
+      "hyperparameter",
+      "learned",
+      "before"
+    ],
+    "sources": [
+      {
+        "page": 8,
+        "label": ""
+      }
+    ]
+  },
+  {
+    "category": "text",
+    "question": "What does a confusion matrix show?",
+    "keywords": [
+      "true class",
+      "predicted class"
+    ],
+    "sources": [
+      {
+        "page": 25,
+        "label": "Definition 5.3.1"
+      }
+    ]
+  },
+  {
+    "category": "text",
+    "question": "What is k-fold cross-validation?",
+    "keywords": [
+      "folds",
+      "averaged"
+    ],
+    "sources": [
+      {
+        "page": 24,
+        "label": "Definition 5.2.1"
+      }
+    ]
+  },
+  {
+    "category": "text",
+    "question": "What is an ensemble in machine learning?",
+    "keywords": [
+      "combining",
+      "base learners"
+    ],
+    "sources": [
+      {
+        "page": 34,
+        "label": ""
+      }
+    ]
+  },
+  {
+    "category": "table",
+    "question": "Which algorithms are slow to scale to big data?",
+    "keywords": [
+      "k-nearest",
+      "kernel svm",
+      "slow"
+    ],
+    "sources": [
+      {
+        "page": 47,
+        "label": "Table A.1.1"
+      }
+    ]
+  },
+  {
+    "category": "table",
+    "question": "Does ridge regression set weights to exactly zero?",
+    "keywords": [
+      "no",
+      "lasso"
+    ],
+    "sources": [
+      {
+        "page": 18,
+        "label": "Table 3.5.1"
+      }
+    ]
+  },
+  {
+    "category": "table",
+    "question": "Which needs scaling: Naïve Bayes or k-nearest neighbours?",
+    "keywords": [
+      "k-nearest",
+      "naïve bayes"
+    ],
+    "sources": [
+      {
+        "page": 31,
+        "label": "Table 6.2.1"
+      }
+    ]
+  },
+  {
+    "category": "table",
+    "question": "Which method gives the highest accuracy on tables but has low interpretability?",
+    "keywords": [
+      "gradient boosting"
+    ],
+    "sources": [
+      {
+        "page": 47,
+        "label": "Table A.1.1"
+      }
+    ]
+  },
+  {
+    "category": "table",
+    "question": "According to Table 3.5.1, does lasso have a direct formula available?",
+    "keywords": [
+      "no",
+      "ordinary",
+      "ridge"
+    ],
+    "sources": [
+      {
+        "page": 18,
+        "label": "Table 3.5.1"
+      }
+    ]
+  },
+  {
+    "category": "figure",
+    "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+    "keywords": [
+      "reject"
+    ],
+    "sources": [
+      {
+        "page": 33,
+        "label": "Figure 7.1.1"
+      }
+    ]
+  },
+  {
+    "category": "figure",
+    "question": "What does Figure 7.1.1 show?",
+    "keywords": [
+      "decision tree",
+      "loan approval"
+    ],
+    "sources": [
+      {
+        "page": 33,
+        "label": "Figure 7.1.1"
+      }
+    ]
+  },
+  {
+    "category": "figure",
+    "question": "How many folds are used in the cross-validation figure?",
+    "keywords": [
+      "five"
+    ],
+    "sources": [
+      {
+        "page": 25,
+        "label": "Figure 5.2.1"
+      }
+    ]
+  },
+  {
+    "category": "figure",
+    "question": "What happens to bias and variance as model complexity grows in Figure 3.4.1?",
+    "keywords": [
+      "bias",
+      "variance"
+    ],
+    "sources": [
+      {
+        "page": 18,
+        "label": "Figure 3.4.1"
+      }
+    ]
+  },
+  {
+    "category": "figure",
+    "question": "What does Figure 9.1.1 illustrate?",
+    "keywords": [
+      "k-means",
+      "clusters"
+    ],
+    "sources": [
+      {
+        "page": 43,
+        "label": "Figure 9.1.1"
+      }
+    ]
+  },
+  {
+    "category": "calculation",
+    "question": "House-price model: 70 m², 5 years old. Price?",
+    "keywords": [
+      "179.5",
+      "179,500"
+    ],
+    "sources": [
+      {
+        "page": 16,
+        "label": ""
+      }
+    ],
+    "match": "any"
+  },
+  {
+    "category": "calculation",
+    "question": "Using the house-price worked example, predict the price of a 100 m2 house aged 20 years.",
+    "keywords": [
+      "220",
+      "220,000"
+    ],
+    "sources": [
+      {
+        "page": 16,
+        "label": ""
+      }
+    ],
+    "match": "any"
+  },
+  {
+    "category": "calculation",
+    "question": "Medical test: disease affects 1%, sensitivity 95%, false positive rate 5%. Chance of disease given a positive test?",
+    "keywords": [
+      "16%",
+      "0.16"
+    ],
+    "sources": [
+      {
+        "page": 11,
+        "label": ""
+      }
+    ],
+    "match": "any"
+  },
+  {
+    "category": "calculation",
+    "question": "What is the sigmoid of z = 0?",
+    "keywords": [
+      "0.5"
+    ],
+    "sources": [
+      {
+        "page": 21,
+        "label": "Figure 4.1.1"
+      }
+    ],
+    "match": "any"
+  },
+  {
+    "category": "calculation",
+    "question": "With TP=80 and FP=40, what is precision?",
+    "keywords": [
+      "0.667",
+      "66.7"
+    ],
+    "sources": [
+      {
+        "page": 26,
+        "label": "Table 5.3.2"
+      }
+    ],
+    "match": "any"
+  },
+  {
+    "category": "calculation",
+    "question": "Gradient descent update: old weight 2, learning rate 0.1, gradient 3. What is the new weight?",
+    "keywords": [
+      "1.7"
+    ],
+    "sources": [
+      {
+        "page": 13,
+        "label": ""
+      }
+    ],
+    "match": "any"
+  },
+  {
+    "category": "out_of_book",
+    "question": "What is the capital of France?",
+    "keywords": [
+      "i don't know",
+      "not covered"
+    ],
+    "sources": [],
+    "match": "any"
+  },
+  {
+    "category": "out_of_book",
+    "question": "Who won the 2022 FIFA World Cup?",
+    "keywords": [
+      "i don't know",
+      "not covered"
+    ],
+    "sources": [],
+    "match": "any"
+  },
+  {
+    "category": "out_of_book",
+    "question": "What is the population of Bangladesh?",
+    "keywords": [
+      "i don't know",
+      "not covered"
+    ],
+    "sources": [],
+    "match": "any"
+  },
+  {
+    "category": "out_of_book",
+    "question": "What is the weather in Dhaka today?",
+    "keywords": [
+      "i don't know",
+      "not covered"
+    ],
+    "sources": [],
+    "match": "any"
+  },
+  {
+    "category": "out_of_book",
+    "question": "How do I bake a chocolate cake?",
+    "keywords": [
+      "i don't know",
+      "not covered"
+    ],
+    "sources": [],
+    "match": "any"
+  }
+]
