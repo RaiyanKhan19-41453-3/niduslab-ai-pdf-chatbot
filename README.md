@@ -101,10 +101,15 @@ never does the arithmetic. Questions below the confidence threshold return
 docker compose --profile tools run --rm tests
 ```
 
-27 questions: 5 text, 6 tables, 5 figures, 6 calculations, 5 out-of-book,
-plus six schema/error checks (empty input, LLM failure fallback, missing index,
-unreadable PDF). Results are written to `index/test_results.json`; see
-`TEST_REPORT.md` and `DEMO_SCRIPT.md` for the video outline.
+One command runs three suites:
+- `tests.run_tests` — 27 questions (5 text, 6 tables, 5 figures, 6 calculations,
+  5 out-of-book) plus six schema/error checks (empty input, LLM failure
+  fallback, missing index, unreadable PDF). Results: `index/test_results.json`.
+- `tests.test_extraction` — 13 golden checks on the 15 tables, 18 figures,
+  4 formulas and atomic chunking.
+- `tests.test_retrieval` — recall@10 on 10 paraphrased questions (10/10).
+
+See `TEST_REPORT.md` and `DEMO_SCRIPT.md` for the video outline.
 
 ## Files
 
@@ -115,6 +120,7 @@ unreadable PDF). Results are written to `index/test_results.json`; see
 - `app/main.py` — FastAPI `POST /ask`, `/health`
 - `app/ingest.py` — index build
 - `index/*.json` — committed extraction artifacts (human-readable)
+- `requirements.lock.txt` — exact versions used to build the image
 - `DEMO_SCRIPT.md` — 3–5 minute demo video outline
 - `SUBMISSION.md` — deadline, email/subject and the public-vs-private repo note
 

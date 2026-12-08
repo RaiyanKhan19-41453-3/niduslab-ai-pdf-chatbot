@@ -12,8 +12,9 @@ RUN apt-get update \
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+# ranges are documented in requirements.txt; the build uses exact pins
+COPY requirements.lock.txt .
+RUN pip install -r requirements.lock.txt
 
 COPY . .
 RUN mkdir -p /app/index

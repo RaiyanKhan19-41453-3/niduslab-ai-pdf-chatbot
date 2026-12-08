@@ -34,7 +34,7 @@ services:
     profiles: ["tools"]
     volumes:
       - ./index:/app/index
-    command: ["python", "-m", "tests.run_tests"]
+    command: ["sh", "-c", "python -m tests.run_tests && python -m tests.test_extraction && python -m tests.test_retrieval"]
 
   # Optional fully-local LLM: docker compose --profile llm up --build
   ollama:

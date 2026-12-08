@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import logging
+import time
 
 from fastapi import FastAPI, HTTPException
+from starlette.middleware.base import BaseHTTPMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 from . import config
@@ -12,6 +14,21 @@ from .vectorstore import Store
 
 log = logging.getLogger("niduslab")
 app = FastAPI(title="NidusLab PDF Chatbot", version="1.0.0")
+
+
+class TimingMiddleware(BaseHTTPMiddleware):
+    """Cheap latency tracking without changing the /ask response schema."""
+
+    async def dispatch(self, request, call_next):
+        started = time.perf_counter()
+        response = await call_next(request)
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        response.headers["X-Response-Time-Ms"] = f"{elapsed_ms:.1f}"
+        log.info("%s %s %.1fms", request.method, request.url.path, elapsed_ms)
+        return response
+
+
+app.add_middleware(TimingMiddleware)
 
 store: Store | None = None
 

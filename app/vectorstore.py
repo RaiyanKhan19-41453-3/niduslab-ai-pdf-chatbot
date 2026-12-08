@@ -20,10 +20,29 @@ what which who whom whose how when where why does do did done can could will wou
 about according book into over under above below than then so not no yes""".split())
 
 
+def stem(word: str) -> str:
+    """Light suffix normalisation: regularisation/regularizer -> regular.
+
+    Full stemmers over-truncate short words ("bias" -> "bia"), so only long
+    words with clear derivational suffixes are changed.
+    """
+    for suffix in ("isations", "izations", "isation", "ization", "isers", "izers",
+                   "iser", "izer", "ations", "ation"):
+        if word.endswith(suffix) and len(word) > len(suffix) + 3:
+            return word[:-len(suffix)]
+    if len(word) > 5 and word.endswith("ing") and not word.endswith(("sing", "ring")):
+        return word[:-3]
+    if len(word) > 4 and word.endswith("es") and not word.endswith(("ses", "xes")):
+        return word[:-2]
+    if len(word) > 4 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
+
+
 def tokenize(text: str) -> list[str]:
-    """Content words only: stopwords made 'What is the capital of France?' look
-    relevant to every chunk in the book."""
-    return [t for t in WORD.findall(text.lower()) if t not in STOPWORDS]
+    """Content words only, lightly stemmed. Stopwords made 'What is the capital
+    of France?' look relevant to every chunk in the book."""
+    return [stem(t) for t in WORD.findall(text.lower()) if t not in STOPWORDS]
 
 
 class Store:

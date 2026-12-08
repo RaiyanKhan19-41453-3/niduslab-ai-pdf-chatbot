@@ -38,7 +38,19 @@ def dedupe_sources(items: list[dict]) -> list[dict]:
 def answer_from_text(question: str, hits: list[dict]) -> dict:
     qtokens = set(tokenize(question))
     if re.search(r"\bdifference\b|\bversus\b|\bvs\b", question.lower()):
-        picked = [h for h in hits[:3] if h["bm25"] > 0][:2]
+        comparison = re.search(r"difference between\s+(.+?)\s+and\s+(.+?)(?:\?|$)",
+                               question.lower())
+        picked: list[dict] = []
+        if comparison:
+            for term in comparison.groups():
+                term_tokens = set(tokenize(term))
+                ranked = sorted(
+                    (h for h in hits[:5] if term_tokens & set(tokenize(h["text"]))),
+                    key=lambda h: (bool(term_tokens & set(tokenize(h["text"][:130]))), h["bm25"]),
+                    reverse=True,
+                )
+                if ranked and ranked[0] not in picked:
+                    picked.append(ranked[0])
         if len(picked) == 2:
             return {"answer": "According to the book: " + " ".join(h["text"] for h in picked),
                     "sources": dedupe_sources([source_of(h) for h in picked])}

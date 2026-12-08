@@ -15,8 +15,11 @@ no-key answerer). 27 questions, all run through `POST /ask` in the real app.
 | Not in the book ("I don't know") | 5 | 5 |
 | **Total** | **27** | **27** |
 
-I also exported a fresh clone from the committed git state, ran
-`docker compose up --build -d`, and ran the suite there: identical 27/27 result.
+`docker compose --profile tools run --rm tests` now also runs
+`tests.test_extraction` (13 golden checks, all passing) and
+`tests.test_retrieval` (10 paraphrased questions, recall@10 = 10/10). I also
+exported a fresh clone from the committed git state, ran
+`docker compose up --build -d`, and ran all suites there: identical results.
 Six extra checks also passed: exact response keys, valid `sources` schema
 (`type` in `text/table/figure/formula`, `page` 1–48, table/figure-only labels),
 empty-question rejection (422), LLM-failure fallback, missing-index 503, and
