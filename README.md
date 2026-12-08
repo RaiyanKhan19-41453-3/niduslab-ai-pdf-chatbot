@@ -33,6 +33,12 @@ If the book has no answer: `{"answer": "I don't know. This is not covered in the
 `sources[].label` is a table/figure number or an empty string. Internal labels
 such as "definition" and "worked example" are search categories only; they are
 mapped to `text` before the response is sent. `page` is the **PDF** page (1–48).
+The contract is enforced by Pydantic models (`app/schemas.py`) and FastAPI's
+`response_model`, so `/openapi.json` documents it exactly.
+
+Every response carries `X-Request-ID` and `X-Response-Time-Ms`; structured JSON
+log lines include the same fields. `GET /metrics` exposes request count, 5xx
+count, average latency and uptime.
 
 Stop with `docker compose down`. Rebuild the index with
 `docker compose --profile tools run --rm ingest`.
@@ -108,7 +114,10 @@ One command runs three suites:
 - `tests.test_extraction` — 13 golden checks on the 15 tables, 18 figures,
   4 formulas and atomic chunking.
 - `tests.test_retrieval` — recall@10 on 10 paraphrased questions (10/10).
+- `pytest tests/unit` — 16 unit tests for stemming, schemas, chunking, source
+  mapping and the calculator.
 
+`.github/workflows/ci.yml` runs the same build and suites on every push/PR.
 See `TEST_REPORT.md` and `DEMO_SCRIPT.md` for the video outline.
 
 ## Files
@@ -121,6 +130,7 @@ See `TEST_REPORT.md` and `DEMO_SCRIPT.md` for the video outline.
 - `app/ingest.py` — index build
 - `index/*.json` — committed extraction artifacts (human-readable)
 - `requirements.lock.txt` — exact versions used to build the image
+- `app/schemas.py`, `app/metrics.py` — API contract and observability
 - `DEMO_SCRIPT.md` — 3–5 minute demo video outline
 - `SUBMISSION.md` — deadline, email/subject and the public-vs-private repo note
 
@@ -131,5 +141,8 @@ See `TEST_REPORT.md` and `DEMO_SCRIPT.md` for the video outline.
   exact curve of Figure 7.1.2) are represented by their caption only.
 - Wrapped table cells (e.g. "Linear / logistic re-" + "gression") remain as two
   physical lines in the raw text, which can make the rendered row look odd.
-- The no-key answerer is accurate but less fluent than an LLM. Chat history,
-  streaming and a web UI are not implemented (optional bonus only).
+- The no-key answerer is accurate but less fluent than an LLM, and still uses
+  some hand-tuned table/figure routing. The LLM path is available via
+  `LLM_PROVIDER` but is not the default because reviewers may call the API
+  without a key. Chat history, streaming and a web UI are not implemented
+  (optional bonus only).

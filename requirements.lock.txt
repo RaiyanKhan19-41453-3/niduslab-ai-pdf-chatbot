@@ -11,11 +11,15 @@ httpcore==1.0.9
 httptools==0.9.0
 httpx==0.29.0
 idna==3.21
+iniconfig==2.3.1
 numpy==2.5.5
 opentelemetry-api==1.46.1
 packaging==26.4
 pydantic==2.14.4
 pydantic_core==2.50.5
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==8.4.2
 python-dotenv==1.2.4
 PyYAML==6.0.4
 rank-bm25==0.2.2

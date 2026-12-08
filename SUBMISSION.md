@@ -40,7 +40,7 @@ and add the NidusLab account as a collaborator before sending.
 ```bash
 cd <repo>
 docker compose up --build -d
-docker compose --profile tools run --rm tests   # 27/27 QA + extraction + retrieval suites
+docker compose --profile tools run --rm tests   # 27/27 QA + extraction + retrieval + 16 unit tests
 curl -s -X POST localhost:8000/ask \
   -H 'Content-Type: application/json' \
   -d '{"question":"Which algorithms are slow to scale to big data?"}'

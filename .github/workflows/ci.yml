@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (also builds the index from the PDF)
+        run: docker compose build api
+      - name: Run QA, extraction, retrieval and unit tests
+        run: docker compose --profile tools run --rm tests
+      - name: Smoke test the service
+        run: |
+          docker compose up -d api
+          for i in $(seq 1 20); do
+            curl -fsS localhost:8000/health && break
+            sleep 1
+          done
+          curl -fsS -X POST localhost:8000/ask \
+            -H 'Content-Type: application/json' \
+            -d '{"question":"Which algorithms are slow to scale to big data?"}'
+          docker compose down

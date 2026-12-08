@@ -1,48 +1,49 @@
 """FastAPI service. Exact required contract: POST /ask."""
 from __future__ import annotations
 
+import json
 import logging
 import time
+import uuid
 
 from fastapi import FastAPI, HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
-from pydantic import BaseModel, Field, field_validator
 
-from . import config
+from . import config, metrics
 from .answers import answer
+from .schemas import AnswerResponse, Question
 from .vectorstore import Store
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("niduslab")
 app = FastAPI(title="NidusLab PDF Chatbot", version="1.0.0")
 
 
-class TimingMiddleware(BaseHTTPMiddleware):
-    """Cheap latency tracking without changing the /ask response schema."""
+class ObservabilityMiddleware(BaseHTTPMiddleware):
+    """Request ID, latency header, structured log line and simple counters."""
 
     async def dispatch(self, request, call_next):
+        request_id = str(uuid.uuid4())
+        request.state.request_id = request_id
         started = time.perf_counter()
         response = await call_next(request)
         elapsed_ms = (time.perf_counter() - started) * 1000
+        response.headers["X-Request-ID"] = request_id
         response.headers["X-Response-Time-Ms"] = f"{elapsed_ms:.1f}"
-        log.info("%s %s %.1fms", request.method, request.url.path, elapsed_ms)
+        metrics.record(response.status_code, elapsed_ms)
+        log.info(json.dumps({
+            "request_id": request_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status": response.status_code,
+            "latency_ms": round(elapsed_ms, 1),
+        }))
         return response
 
 
-app.add_middleware(TimingMiddleware)
+app.add_middleware(ObservabilityMiddleware)
 
 store: Store | None = None
-
-
-class Question(BaseModel):
-    question: str = Field(min_length=1, max_length=1000)
-
-    @field_validator("question")
-    @classmethod
-    def clean(cls, value: str) -> str:
-        value = value.strip()
-        if not value:
-            raise ValueError("question must not be empty")
-        return value
 
 
 @app.on_event("startup")
@@ -75,7 +76,12 @@ def health() -> dict:
     }
 
 
-@app.post("/ask")
+@app.get("/metrics")
+def get_metrics() -> dict:
+    return metrics.snapshot()
+
+
+@app.post("/ask", response_model=AnswerResponse)
 def ask(payload: Question) -> dict:
     if store is None:
         raise HTTPException(status_code=503,

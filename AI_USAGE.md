@@ -13,7 +13,11 @@
 - `app/extraction.py`, `app/chunking.py`, `app/embeddings.py`,
   `app/vectorstore.py`, `app/llm.py`, `app/calculator.py`, `app/answers.py`,
   `app/main.py`, `app/ingest.py` and the test runner.
-- The Dockerfile, compose file, `.env.example` and the four Markdown reports.
+- The Dockerfile, compose file, `.env.example`, CI workflow and the Markdown
+  reports.
+- Later hardening suggested by me and reviewed here: exact dependency pins,
+  response models, request ID/timing/metrics middleware, extraction golden
+  tests, retrieval recall tests and unit tests.
 
 ## What I checked and changed myself
 
